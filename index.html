@@ -484,17 +484,26 @@ function ekleCiz(ana) {
     }) : el("p", { class: "kucuk", style: "margin:0", text: "Sırada bekleyen video yok." })));
   ana.append(kisayolRehberi());
 }
-const KISAYOL_TARIF = "Adı Tarif Defteri olan bir kestirme yap. Paylaşma Sayfasında görünsün ve URL ile metin alsın. Gelen girdiyi URL olarak kodla. Sonra https://mcagil057-ui.github.io/tarif-defteri/?ekle= adresinin sonuna bu kodlanmış metni ekleyip URL'yi aç.";
+function kisayolYazisi() {
+  return "Adı Tarif Defteri olan bir kestirme yap. Paylaşma Sayfasında görünsün, URL ve metin alsın. " +
+    "Önce kestirme girdisinden metni al. Sonra URL İçeriğini Al eylemiyle https://api.github.com/repos/" + D.ayar.repo + "/issues adresine POST isteği gönder. " +
+    "Başlıklar: Authorization değeri Bearer " + D.ayar.token + " ve Accept değeri application/vnd.github+json. " +
+    "İstek gövdesi JSON olsun: title alanı Yeni tarif, body alanı aldığın metin. " +
+    "En son Tarif sıraya alındı yazan bir bildirim göster. Safari'yi ya da başka bir uygulamayı açma.";
+}
 function kisayolRehberi() {
   return el("details", { class: "panel", open: true }, el("summary", { style: "font-family:var(--serif);font-size:19px;font-weight:600;cursor:pointer", text: "📲 Paylaş menüsüne “Tarif Defteri” ekle" }),
     el("p", { class: "kucuk", text: "Bir kez kurulur. Sonra Instagram/TikTok'ta Paylaş → Tarif Defteri demen yeter." }),
-    el("p", { style: "margin:6px 0 2px;font-weight:600", text: "iOS 27 ve sonrası (kolay yol)" }),
+    el("p", { style: "margin:6px 0 2px;font-weight:600", text: "iOS 27 ve sonrası" }),
     el("ol", { class: "rehber" },
-      el("li", {}, "Kestirmeler → ", el("b", { text: "+" }), " (Yeni Kestirme). “Bir kestirme tarif et” ekranı açılır."),
-      el("li", {}, "Aşağıdaki yazıyı kopyalayıp kutuya yapıştır, gönder:"),
-      el("li", { style: "list-style:none;margin-left:-20px" }, el("code", { text: KISAYOL_TARIF })),
-      el("li", {}, "Oluşan kestirmede ", el("b", { text: "Ayrıntılar" }), " → ", el("b", { text: "Paylaşma Sayfasında Göster" }), " açık olsun. Adı “Tarif Defteri” değilse değiştir.")),
-    el("button", { class: "dugme", text: "📋 Yazıyı kopyala", onclick: () => navigator.clipboard.writeText(KISAYOL_TARIF).then(() => bildir("Kopyalandı"), () => bildir("Uzun basıp kopyala")) }),
+      el("li", {}, "Eski Tarif Defteri kestirmesi varsa sil (uzun bas → Sil)."),
+      el("li", {}, "Aşağıdaki düğmeye bas: içinde senin anahtarın olan kestirme yazısı kopyalanır."),
+      el("li", {}, "Kestirmeler → ", el("b", { text: "+" }), " → yazıyı kutuya yapıştır, gönder."),
+      el("li", {}, "Üst kutuda ", el("b", { text: "Paylaşma Sayfası" }), " seçili olsun; ", el("b", { text: "ⓘ" }), " → Paylaşma Sayfasında Göster açık olsun."),
+      el("li", {}, "Kestirmenin ekran görüntüsünü al; yanlış bir şey varsa Claude'a göster. Bu yazıyı kimseyle paylaşma (anahtar içinde).")),
+    D.ayar.token
+      ? el("button", { class: "dugme ana", text: "📋 Kestirme yazısını kopyala", onclick: () => navigator.clipboard.writeText(kisayolYazisi()).then(() => bildir("Kopyalandı — Kestirmeler'e yapıştır"), () => bildir("Kopyalanamadı")) })
+      : el("p", { class: "kucuk", text: "Önce Ayarlar'dan anahtarı gir." }),
     el("p", { style: "margin:12px 0 2px;font-weight:600", text: "Elle kurmak istersen (eski yol)" }),
     el("ol", { class: "rehber" },
       el("li", {}, "Sağ üstteki ", el("b", { text: "+" }), "'ya bas. En üstteki adı ", el("b", { text: "Tarif Defteri" }), " yap."),
