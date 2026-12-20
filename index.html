@@ -438,7 +438,7 @@ function pisirKapat() { $("#pisir").classList.remove("acik"); if (kilit) { kilit
 // ---------- keşfet (Faz 2) ----------
 function oneriKanit(o) {
   const k = o.kanit || {};
-  const parca = [k.puan && `★ ${String(k.puan).replace(".", ",")}${k.puan_olcek ? "/" + k.puan_olcek : ""}`, k.oy && `${sayiBicim(k.oy)} oy`, k.yorum && `${sayiBicim(k.yorum)} yorum`, k.begeni && `♥ ${sayiBicim(k.begeni)}`, k.izlenme && `▶ ${sayiBicim(k.izlenme)}`, k.deneyen && `${sayiBicim(k.deneyen)} kişi denedi`].filter(Boolean);
+  const parca = [k.puan && `★ ${String(k.puan).replace(".", ",")}${k.puan_olcek ? "/" + k.puan_olcek : ""}`, k.oy && `${sayiBicim(k.oy)} oy`, k.yorum && `${sayiBicim(k.yorum)} yorum`, k.begeni && `♥ ${sayiBicim(k.begeni)}`, k.izlenme && `▶ ${sayiBicim(k.izlenme)}`, k.deneyen && `${sayiBicim(k.deneyen)} kişi denedi`, k.kaydedilme && `${sayiBicim(k.kaydedilme)} kez kaydedildi`].filter(Boolean);
   return el("div", {},
     parca.length ? el("div", { class: "kanit" }, parca.map(x => el("span", { text: x }))) : null,
     o.neden_sevildi ? el("p", { style: "margin:6px 0", text: o.neden_sevildi }) : null,
