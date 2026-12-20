@@ -502,9 +502,14 @@ function ayarCiz(ana) {
   $("#altbaslik").textContent = "";
   const tok = el("input", { type: "password", placeholder: "github_pat_…", autocomplete: "off" }); tok.value = D.ayar.token;
   const rep = el("input", { type: "text", autocapitalize: "off" }); rep.value = D.ayar.repo;
+  if (D.yeniAnahtar) ana.append(el("div", { class: "panel", style: "border-color:var(--zeytin)" }, el("h3", { text: "✓ Anahtar alındı" }),
+    el("p", { class: "kucuk", text: "Şimdi: 1) Aşağıdaki Kopyala'ya bas. 2) Safari'de Paylaş → Ana Ekrana Ekle. 3) Ana ekrandaki Tarif Defteri'ni aç → Ayarlar → Yapıştır → Kaydet. (Ana ekran uygulaması Safari'den ayrı hafıza kullandığı için bir kez yapıştırmak gerekiyor.) Aynı anahtarı Kısayol'da da kullanacaksın." }),
+    el("button", { class: "dugme ana", text: "📋 Anahtarı kopyala", onclick: () => navigator.clipboard.writeText(D.ayar.token).then(() => bildir("Kopyalandı"), () => bildir("Kopyalanamadı")) })));
   ana.append(el("div", { class: "panel" }, el("h3", { text: "Bağlantı anahtarı" }),
     el("p", { class: "kucuk", text: "Tarifler senin özel GitHub deponda durur. Bu telefonun okuyup yazabilmesi için yalnızca o depoya izinli bir anahtar gerekiyor (bir kez girilir, yalnızca bu telefonda saklanır)." }),
-    el("label", { class: "kucuk", text: "Anahtar" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, tok),
+    el("label", { class: "kucuk", text: "Anahtar" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, tok,
+      navigator.clipboard && navigator.clipboard.readText ? el("button", { class: "dugme", text: "Yapıştır", onclick: async () => { try { tok.value = (await navigator.clipboard.readText()).trim(); } catch { bildir("Kutuya uzun basıp yapıştır."); } } }) : null,
+      D.ayar.token ? el("button", { class: "dugme", text: "Kopyala", onclick: () => navigator.clipboard.writeText(D.ayar.token).then(() => bildir("Kopyalandı — Kısayol'a yapıştırabilirsin"), () => {}) }) : null),
     el("label", { class: "kucuk", text: "Depo" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, rep),
     el("button", { class: "dugme ana", text: "Kaydet ve bağlan", onclick: async () => {
       D.ayar = { token: tok.value.trim(), repo: rep.value.trim() }; sakla("ayar", D.ayar);
@@ -528,6 +533,15 @@ function ciz() {
 document.querySelectorAll(".alt-cubuk button").forEach(b => b.addEventListener("click", () => sekmeAc(b.dataset.sekme)));
 $("#ara").addEventListener("input", e => { D.arama = e.target.value; ciz(); $("#ara").focus(); });
 
+// #anahtar=<token> ile açılırsa (QR ile kurulum; # sonrası sunucuya gitmez)
+(function () {
+  const m = location.hash.match(/^#anahtar=([A-Za-z0-9_]+)$/);
+  if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  D.ayar.token = m[1]; sakla("ayar", D.ayar); D.yeniAnahtar = true; D.sekme = "ayar";
+  document.querySelectorAll(".alt-cubuk button").forEach(b => b.classList.toggle("secili", b.dataset.sekme === "ayar"));
+  gh(R()).then(() => bildir("Bağlandı ✓"), e => bildir(e.durum === 401 ? "Anahtar geçersiz." : "Bağlanamadı: " + e.message));
+})();
 // ?ekle=<url> ile açılırsa (paylaşım yedeği)
 (function () { const p = new URLSearchParams(location.search); const u = p.get("ekle") || p.get("url") || p.get("text"); if (u) { history.replaceState(null, "", location.pathname); linkEkle(u).then(() => sekmeAc("ekle")); } })();
 
