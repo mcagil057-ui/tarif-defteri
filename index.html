@@ -485,16 +485,16 @@ function ekleCiz(ana) {
   ana.append(kisayolRehberi());
 }
 function kisayolRehberi() {
-  return el("details", { class: "panel" }, el("summary", { style: "font-family:var(--serif);font-size:19px;font-weight:600;cursor:pointer", text: "📲 Paylaş menüsüne “Tarife Çevir” ekle" }),
-    el("p", { class: "kucuk", text: "Bir kez kurarsın; sonra Instagram/TikTok'ta Paylaş → Tarife Çevir demen yeterli. iPhone'da Kestirmeler uygulamasını aç:" }),
+  return el("details", { class: "panel", open: true }, el("summary", { style: "font-family:var(--serif);font-size:19px;font-weight:600;cursor:pointer", text: "📲 Paylaş menüsüne “Tarif Defteri” ekle" }),
+    el("p", { class: "kucuk", text: "Bir kez kurulur. Sonra Instagram/TikTok'ta Paylaş → Tarif Defteri demen yeter. iPhone'da Kestirmeler uygulamasını aç:" }),
     el("ol", { class: "rehber" },
-      el("li", {}, "Sağ üstte ", el("b", { text: "+" }), " → adını ", el("b", { text: "Tarife Çevir" }), " yap."),
-      el("li", {}, "Alttaki ", el("b", { text: "ⓘ" }), " → ", el("b", { text: "Paylaşma Sayfasında Göster" }), "'i aç. Girdi türlerinden yalnızca ", el("b", { text: "URL'ler" }), " ve ", el("b", { text: "Metin" }), " kalsın."),
-      el("li", {}, "Eylem ekle: ", el("b", { text: "URL İçeriğini Al" }), ". URL: ", el("code", { text: "https://api.github.com/repos/" + D.ayar.repo + "/issues" })),
-      el("li", {}, "Ayrıntıları aç: Yöntem ", el("b", { text: "POST" }), ". Başlıklar: ", el("code", { text: "Authorization" }), " = ", el("code", { text: "Bearer ANAHTAR" }), " (Ayarlar'daki anahtar) ve ", el("code", { text: "Accept" }), " = ", el("code", { text: "application/vnd.github+json" })),
-      el("li", {}, "İstek gövdesi ", el("b", { text: "JSON" }), ": ", el("code", { text: "title" }), " = ", el("code", { text: "Yeni tarif" }), ", ", el("code", { text: "body" }), " = ", el("b", { text: "Kestirme Girdisi" }), " (değişken olarak seç)."),
-      el("li", {}, "Son eylem: ", el("b", { text: "Bildirim Göster" }), " → ", el("code", { text: "Tarif sıraya alındı 🍳" }))),
-    el("p", { class: "kucuk", text: "Deneme: Instagram'da bir tarif videosunda Paylaş → (aşağı kaydır) Tarife Çevir. Bildirim gelirse tamamdır; birkaç dakika sonra tarif Defterim'de olur." }));
+      el("li", {}, "Sağ üstteki ", el("b", { text: "+" }), "'ya bas. En üstteki adı ", el("b", { text: "Tarif Defteri" }), " yap."),
+      el("li", {}, "Alttaki ", el("b", { text: "ⓘ" }), "'ye bas → ", el("b", { text: "Paylaşma Sayfasında Göster" }), "'i aç → ", el("b", { text: "Bitti" }), "."),
+      el("li", {}, "Arama kutusuna ", el("b", { text: "URL Kodla" }), " yaz ve ekle. (İçine kendiliğinden “Kestirme Girdisi” gelir.)"),
+      el("li", {}, "Aramaya ", el("b", { text: "URL'leri Aç" }), " yaz ve ekle. İçindeki kutuya şunu yaz: ", el("code", { text: location.origin + location.pathname + "?ekle=" }), " ve hemen arkasına ", el("b", { text: "Kodlanmış URL" }), " değişkenini seç."),
+      el("li", {}, "Sağ üstte ", el("b", { text: "Bitti" }), ". Hepsi bu.")),
+    el("p", { class: "kucuk", text: "Kullanım: Instagram'da kâğıt uçak → sağa kaydır → Paylaş… (ya da Diğer) → listeyi en alta kaydır → Tarif Defteri. Safari'de bu sayfa açılır, “Sıraya alındı” yazar; birkaç dakika sonra tarif Defterim'de olur." }),
+    el("p", { class: "kucuk", text: "Not: QR'ı Safari'de okuttuğun için anahtar Safari'de de kayıtlı; başka bir şey girmene gerek yok." }));
 }
 
 // ---------- ayarlar ----------
