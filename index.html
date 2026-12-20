@@ -484,9 +484,18 @@ function ekleCiz(ana) {
     }) : el("p", { class: "kucuk", style: "margin:0", text: "Sırada bekleyen video yok." })));
   ana.append(kisayolRehberi());
 }
+const KISAYOL_TARIF = "Adı Tarif Defteri olan bir kestirme yap. Paylaşma Sayfasında görünsün ve URL ile metin alsın. Gelen girdiyi URL olarak kodla. Sonra https://mcagil057-ui.github.io/tarif-defteri/?ekle= adresinin sonuna bu kodlanmış metni ekleyip URL'yi aç.";
 function kisayolRehberi() {
   return el("details", { class: "panel", open: true }, el("summary", { style: "font-family:var(--serif);font-size:19px;font-weight:600;cursor:pointer", text: "📲 Paylaş menüsüne “Tarif Defteri” ekle" }),
-    el("p", { class: "kucuk", text: "Bir kez kurulur. Sonra Instagram/TikTok'ta Paylaş → Tarif Defteri demen yeter. iPhone'da Kestirmeler uygulamasını aç:" }),
+    el("p", { class: "kucuk", text: "Bir kez kurulur. Sonra Instagram/TikTok'ta Paylaş → Tarif Defteri demen yeter." }),
+    el("p", { style: "margin:6px 0 2px;font-weight:600", text: "iOS 27 ve sonrası (kolay yol)" }),
+    el("ol", { class: "rehber" },
+      el("li", {}, "Kestirmeler → ", el("b", { text: "+" }), " (Yeni Kestirme). “Bir kestirme tarif et” ekranı açılır."),
+      el("li", {}, "Aşağıdaki yazıyı kopyalayıp kutuya yapıştır, gönder:"),
+      el("li", { style: "list-style:none;margin-left:-20px" }, el("code", { text: KISAYOL_TARIF })),
+      el("li", {}, "Oluşan kestirmede ", el("b", { text: "Ayrıntılar" }), " → ", el("b", { text: "Paylaşma Sayfasında Göster" }), " açık olsun. Adı “Tarif Defteri” değilse değiştir.")),
+    el("button", { class: "dugme", text: "📋 Yazıyı kopyala", onclick: () => navigator.clipboard.writeText(KISAYOL_TARIF).then(() => bildir("Kopyalandı"), () => bildir("Uzun basıp kopyala")) }),
+    el("p", { style: "margin:12px 0 2px;font-weight:600", text: "Elle kurmak istersen (eski yol)" }),
     el("ol", { class: "rehber" },
       el("li", {}, "Sağ üstteki ", el("b", { text: "+" }), "'ya bas. En üstteki adı ", el("b", { text: "Tarif Defteri" }), " yap."),
       el("li", {}, "Alttaki ", el("b", { text: "ⓘ" }), "'ye bas → ", el("b", { text: "Paylaşma Sayfasında Göster" }), "'i aç → ", el("b", { text: "Bitti" }), "."),
