@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f6efe4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Tarif Defteri">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Tarif Defteri</title>
+<style>
+:root{
+  --kagit:#f6efe4; --kart:#fffaf2; --murekkep:#2b2118; --soluk:#7a6a5a; --cizgi:#e6d9c6;
+  --domates:#c8452c; --domates-a:#f7ddd5; --zeytin:#5b6b2f; --zeytin-a:#e5ead2; --hardal:#c98a1a; --hardal-a:#f6e6c3;
+  --golge:0 1px 2px rgba(60,40,20,.08),0 4px 14px rgba(60,40,20,.06);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --kagit:#1b1713; --kart:#251f19; --murekkep:#f1e8dc; --soluk:#a8998a; --cizgi:#3a3128;
+  --domates:#e2674d; --domates-a:#3d231c; --zeytin:#a9b978; --zeytin-a:#2b3020; --hardal:#e0a83e; --hardal-a:#3a2e17;
+  --golge:0 1px 2px rgba(0,0,0,.3);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--kagit);color:var(--murekkep);font:16px/1.45 var(--sans)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;margin:0;letter-spacing:-.01em}
+.ust{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--kagit) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--cizgi)}
+.ust h1{font-size:28px}
+.ust .alt{color:var(--soluk);font-size:13px;margin-top:2px}
+main{padding:14px 16px;max-width:760px;margin:0 auto}
+.ara{display:flex;gap:8px;margin-top:10px}
+.ara input{flex:1;padding:10px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);outline:none}
+.ara input:focus{border-color:var(--hardal)}
+.cipler{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}
+.cipler::-webkit-scrollbar{display:none}
+.cip{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--cizgi);background:var(--kart);font-size:14px;white-space:nowrap}
+.cip.secili{background:var(--murekkep);color:var(--kagit);border-color:var(--murekkep)}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.kart{background:var(--kart);border-radius:16px;overflow:hidden;box-shadow:var(--golge);text-align:left;display:flex;flex-direction:column;position:relative}
+.kart .resim{aspect-ratio:4/5;background:var(--cizgi) center/cover no-repeat;width:100%}
+.kart .govde{padding:8px 10px 10px}
+.kart h3{font-size:16px;line-height:1.2}
+.kart .meta{color:var(--soluk);font-size:12px;margin-top:4px}
+.kart .fav{position:absolute;top:8px;right:8px;background:rgba(255,250,242,.9);border-radius:999px;width:30px;height:30px;display:grid;place-items:center;font-size:15px}
+.rozet{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--hardal-a);color:var(--hardal);font-weight:600}
+.bos{text-align:center;color:var(--soluk);padding:48px 20px}
+.bos .buyuk{font-family:var(--serif);font-size:22px;color:var(--murekkep);margin-bottom:6px}
+.alt-cubuk{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--kart);border-top:1px solid var(--cizgi);padding-bottom:env(safe-area-inset-bottom)}
+.alt-cubuk button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--soluk)}
+.alt-cubuk button span{font-size:21px;line-height:1.1}
+.alt-cubuk button.secili{color:var(--domates)}
+.alt-cubuk .sayac{position:absolute;margin-left:22px;margin-top:-2px;background:var(--domates);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;line-height:16px}
+/* detay */
+.detay{position:fixed;inset:0;z-index:20;background:var(--kagit);overflow-y:auto;transform:translateX(100%);transition:transform .25s ease}
+.detay.acik{transform:none}
+.kapak{width:100%;aspect-ratio:4/3;max-height:52vh;background:var(--cizgi) center/cover no-repeat;position:relative}
+.kapak .geri,.kapak .sag{position:absolute;top:calc(10px + env(safe-area-inset-top));width:38px;height:38px;border-radius:999px;background:rgba(255,250,242,.92);color:#2b2118;display:grid;place-items:center;font-size:18px;box-shadow:var(--golge)}
+.kapak .geri{left:12px}.kapak .sag{right:12px}
+.icerik{padding:16px;max-width:760px;margin:-22px auto 0;background:var(--kagit);border-radius:22px 22px 0 0;position:relative}
+.icerik h2{font-size:28px;line-height:1.15}
+.ozet{color:var(--soluk);margin:6px 0 12px}
+.bilgiler{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bilgi{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:6px 10px;font-size:13px}
+.bilgi b{display:block;font-size:15px}
+.kaynak{display:flex;align-items:center;gap:10px;background:var(--kart);border:1px solid var(--cizgi);border-radius:14px;padding:10px 12px;margin:10px 0 18px;font-size:14px;text-decoration:none;color:inherit}
+.kaynak .p{font-weight:700}
+.kaynak .s{color:var(--soluk);font-size:12px}
+.bolum{margin:22px 0 8px;display:flex;align-items:center;justify-content:space-between}
+.bolum h3{font-size:21px}
+.porsiyon{display:flex;align-items:center;gap:6px;background:var(--kart);border:1px solid var(--cizgi);border-radius:999px;padding:2px}
+.porsiyon button{width:30px;height:30px;border-radius:999px;font-size:18px}
+.porsiyon output{min-width:58px;text-align:center;font-size:14px}
+.grup{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--soluk);margin:12px 0 4px;font-weight:600}
+.malz{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px dashed var(--cizgi);width:100%;text-align:left}
+.malz .kutu{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--cizgi);margin-top:1px;display:grid;place-items:center;font-size:13px;color:transparent}
+.malz.tik .kutu{background:var(--zeytin);border-color:var(--zeytin);color:#fff}
+.malz.tik .ad{text-decoration:line-through;color:var(--soluk)}
+.malz .mk{font-weight:600;white-space:nowrap}
+.malz .not{display:block;color:var(--soluk);font-size:13px}
+.adim{display:flex;gap:12px;padding:10px 2px;width:100%;text-align:left;border-bottom:1px dashed var(--cizgi)}
+.adim .no{flex:none;width:28px;height:28px;border-radius:999px;background:var(--domates-a);color:var(--domates);display:grid;place-items:center;font-weight:700;font-size:14px}
+.adim.tik{opacity:.45}
+.adim.tik .no{background:var(--zeytin);color:#fff}
+.kutucuk{border-radius:14px;padding:12px 14px;margin:8px 0;font-size:14px}
+.kutucuk ul{margin:4px 0 0;padding-left:18px}
+.ipucu{background:var(--zeytin-a)}
+.eksik{background:var(--hardal-a)}
+.kutucuk b{display:block;margin-bottom:2px}
+textarea.notum{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kart);padding:10px}
+.dugmeler{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 40px}
+.dugme{padding:11px 16px;border-radius:12px;background:var(--kart);border:1px solid var(--cizgi);font-weight:600}
+.dugme.ana{background:var(--domates);border-color:var(--domates);color:#fff}
+.dugme.tehlike{color:var(--domates)}
+.dugme:disabled{opacity:.5}
+/* pişirme modu */
+.pisir{position:fixed;inset:0;z-index:30;background:var(--kagit);display:none;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+.pisir.acik{display:flex}
+.pisir .sayi{color:var(--soluk);font-size:14px}
+.pisir .metin{flex:1;display:flex;align-items:center;font-family:var(--serif);font-size:clamp(24px,6.5vw,40px);line-height:1.3}
+.pisir .alt{display:flex;gap:10px}
+.pisir .alt .dugme{flex:1;padding:16px;font-size:18px}
+/* ekle */
+.panel{background:var(--kart);border:1px solid var(--cizgi);border-radius:16px;padding:14px;margin-bottom:14px}
+.panel h3{font-size:19px;margin-bottom:8px}
+.satir{display:flex;gap:8px}
+.satir input{flex:1;min-width:0;padding:11px 12px;border-radius:12px;border:1px solid var(--cizgi);background:var(--kagit)}
+.kuyruk-oge{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--cizgi);font-size:14px}
+.kuyruk-oge:first-of-type{border-top:0}
+.kuyruk-oge .u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.durum{font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;white-space:nowrap}
+.durum.bekliyor{background:var(--cizgi);color:var(--soluk)}
+.durum.isleniyor{background:var(--hardal-a);color:var(--hardal)}
+.durum.hata{background:var(--domates-a);color:var(--domates)}
+.cark{display:inline-block;width:12px;height:12px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:don 1s linear infinite;vertical-align:-1px;margin-right:4px}
+@keyframes don{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.cark{animation:none}.detay{transition:none}}
+ol.rehber{padding-left:20px;margin:6px 0;font-size:14px}
+ol.rehber li{margin:5px 0}
+code{background:var(--kagit);border:1px solid var(--cizgi);border-radius:6px;padding:1px 5px;font-size:13px;word-break:break-all}
+.kucuk{font-size:13px;color:var(--soluk)}
+.bildirim{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--murekkep);color:var(--kagit);padding:10px 16px;border-radius:12px;font-size:14px;z-index:40;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.bildirim.goster{opacity:1}
+/* keşfet */
+.oneri{background:var(--kart);border-radius:18px;overflow:hidden;box-shadow:var(--golge);margin-bottom:16px}
+.oneri .resim{aspect-ratio:16/9;background:var(--cizgi) center/cover no-repeat}
+.oneri .govde{padding:12px 14px 14px}
+.oneri h3{font-size:21px}
+.kanit{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kanit span{font-size:12px;background:var(--zeytin-a);color:var(--zeytin);padding:3px 8px;border-radius:999px;font-weight:600}
+.alinti{font-family:var(--serif);font-style:italic;border-left:3px solid var(--hardal);padding:2px 0 2px 10px;margin:8px 0;color:var(--soluk);font-size:15px}
+.gizli{display:none!important}
+</style>
+</head>
+<body>
+
+<header class="ust" id="ust">
+  <h1 id="baslik">Tarif Defteri</h1>
+  <div class="alt" id="altbaslik"></div>
+  <div id="defterAraclar">
+    <div class="ara"><input id="ara" type="search" placeholder="Tarif ya da malzeme ara (ör. kıyma)" autocomplete="off"></div>
+    <div class="cipler" id="cipler"></div>
+  </div>
+</header>
+
+<main id="ana"></main>
+
+<nav class="alt-cubuk" id="altCubuk">
+  <button data-sekme="defter" class="secili"><span>📖</span>Defterim</button>
+  <button data-sekme="kesfet"><span>✨</span>Keşfet</button>
+  <button data-sekme="ekle"><span>➕</span>Ekle<i class="sayac gizli" id="kuyrukSayac"></i></button>
+  <button data-sekme="ayar"><span>⚙️</span>Ayarlar</button>
+</nav>
+
+<section class="detay" id="detay" aria-hidden="true"></section>
+<section class="pisir" id="pisir"></section>
+<div class="bildirim" id="bildirim" role="status"></div>
+
+<script>
+"use strict";
+// ---------- yardımcılar ----------
+const $ = s => document.querySelector(s);
+function el(etiket, ozellik = {}, ...cocuklar) {
+  const e = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik)) {
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  for (const c of cocuklar.flat()) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return e;
+}
+function bildir(m, sure = 2600) { const b = $("#bildirim"); b.textContent = m; b.classList.add("goster"); clearTimeout(bildir.t); bildir.t = setTimeout(() => b.classList.remove("goster"), sure); }
+const trKucuk = s => (s || "").toLocaleLowerCase("tr");
+const sakla = (k, v) => localStorage.setItem("td_" + k, JSON.stringify(v));
+const oku = (k, v) => { try { const x = localStorage.getItem("td_" + k); return x == null ? v : JSON.parse(x); } catch { return v; } };
+const PLATFORM = { instagram: "Instagram", tiktok: "TikTok", x: "X", facebook: "Facebook", youtube: "YouTube", diger: "Bağlantı", web: "Web" };
+const sayiBicim = n => n == null ? null : n >= 1e6 ? (n / 1e6).toFixed(1).replace(".", ",") + " Mn" : n >= 1e3 ? (n / 1e3).toFixed(n >= 1e4 ? 0 : 1).replace(".", ",") + " B" : String(n);
+
+// ---------- durum ----------
+const D = {
+  ayar: oku("ayar", { token: "", repo: "mcagil057-ui/tarif-defteri-veri" }),
+  tarifler: oku("tarifler", []),
+  oneriler: oku("oneriler", []),
+  k: oku("kullanici", { fav: {}, not: {}, yapildi: {}, silinen: {}, eklenen: {} }),
+  kSha: oku("kSha", null),
+  kuyruk: [],
+  sekme: "defter", kategori: "Hepsi", arama: "",
+};
+for (const a of ["fav", "not", "yapildi", "silinen", "eklenen"]) D.k[a] ||= {};
+
+// ---------- GitHub ----------
+async function gh(yol, secenek = {}) {
+  if (!D.ayar.token) throw new Error("token yok");
+  const r = await fetch("https://api.github.com" + yol, {
+    ...secenek, cache: "no-store",
+    headers: { Authorization: "Bearer " + D.ayar.token, Accept: secenek.ham ? "application/vnd.github.raw+json" : "application/vnd.github+json", ...(secenek.body ? { "Content-Type": "application/json" } : {}) },
+  });
+  if (!r.ok) { const e = new Error("GitHub " + r.status); e.durum = r.status; throw e; }
+  if (secenek.ham === "blob") return r.blob();
+  if (secenek.ham) return r.text();
+  return r.status === 204 ? null : r.json();
+}
+const R = () => "/repos/" + D.ayar.repo;
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+async function veriCek() {
+  if (!D.ayar.token) return;
+  try {
+    const [t, o] = await Promise.all([
+      gh(R() + "/contents/tarifler.json", { ham: true }).then(JSON.parse).catch(e => e.durum === 404 ? [] : Promise.reject(e)),
+      gh(R() + "/contents/oneriler.json", { ham: true }).then(JSON.parse).catch(e => e.durum === 404 ? [] : Promise.reject(e)),
+    ]);
+    D.tarifler = t; sakla("tarifler", t);
+    D.oneriler = Array.isArray(o) ? o : (o.oneriler || []); sakla("oneriler", D.oneriler);
+    await kullaniciCek();
+    ciz();
+  } catch (e) {
+    if (e.durum === 401) bildir("Anahtar geçersiz — Ayarlar'dan yeniden gir.");
+    else if (!navigator.onLine) bildir("Çevrimdışısın; kayıtlı tarifler gösteriliyor.");
+    else bildir("Tarifler güncellenemedi (" + e.message + ")");
+  }
+}
+async function kullaniciCek() {
+  try {
+    const j = await gh(R() + "/contents/kullanici.json");
+    const metin = new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g, "")), c => c.charCodeAt(0)));
+    const uzak = JSON.parse(metin);
+    if (!oku("kBekleyen", false)) { D.k = { fav: {}, not: {}, yapildi: {}, silinen: {}, eklenen: {}, ...uzak }; sakla("kullanici", D.k); }
+    D.kSha = j.sha; sakla("kSha", j.sha);
+    if (oku("kBekleyen", false)) kullaniciYaz();
+  } catch (e) { if (e.durum === 404) { D.kSha = null; sakla("kSha", null); } else throw e; }
+}
+let yazZaman;
+function kullaniciDegisti() { sakla("kullanici", D.k); sakla("kBekleyen", true); clearTimeout(yazZaman); yazZaman = setTimeout(kullaniciYaz, 1200); }
+async function kullaniciYaz(deneme = 0) {
+  if (!D.ayar.token) return;
+  try {
+    const j = await gh(R() + "/contents/kullanici.json", { method: "PUT", body: JSON.stringify({ message: "defter güncellendi", content: b64(JSON.stringify(D.k, null, 1)), ...(D.kSha ? { sha: D.kSha } : {}) }) });
+    D.kSha = j.content.sha; sakla("kSha", D.kSha); sakla("kBekleyen", false);
+  } catch (e) {
+    if ((e.durum === 409 || e.durum === 422) && deneme < 2) {
+      const j = await gh(R() + "/contents/kullanici.json").catch(() => null);
+      D.kSha = j ? j.sha : null; return kullaniciYaz(deneme + 1);
+    }
+  }
+}
+
+// resimler: özel depodan çekilir, Cache Storage'da saklanır
+const resimBellek = new Map();
+async function resimUrl(yol) {
+  if (!yol) return null;
+  if (/^https?:|^data:/.test(yol)) return yol;
+  if (resimBellek.has(yol)) return resimBellek.get(yol);
+  const p = (async () => {
+    const anahtar = "https://resim.yerel/" + yol;
+    let c; try { c = await caches.open("td-resim"); } catch {}
+    let yanit = c && await c.match(anahtar);
+    if (!yanit) {
+      const blob = await gh(R() + "/contents/" + yol, { ham: "blob" });
+      yanit = new Response(blob, { headers: { "Content-Type": "image/jpeg" } });
+      if (c) await c.put(anahtar, yanit.clone());
+    }
+    return URL.createObjectURL(await yanit.blob());
+  })().catch(() => null);
+  resimBellek.set(yol, p);
+  return p;
+}
+function arkaplanResim(e, yol) { resimUrl(yol).then(u => { if (u) e.style.backgroundImage = `url("${u}")`; }); }
+
+// ---------- kuyruk ----------
+async function kuyrukCek() {
+  if (!D.ayar.token) return;
+  try {
+    const l = await gh(R() + "/issues?state=open&per_page=30");
+    D.kuyruk = l.filter(i => !i.pull_request).map(i => ({ no: i.number, url: (((i.body || "") + " " + i.title).match(/https?:\/\/\S+/) || [i.body])[0], etiket: i.labels.map(x => x.name), zaman: i.created_at }));
+    const once = kuyrukCek.son || 0;
+    kuyrukCek.son = D.kuyruk.length;
+    if (D.kuyruk.length < once) veriCek(); // biri bitti → tarifleri yenile
+    sayacGuncelle();
+    if (D.sekme === "ekle") ciz();
+  } catch {}
+}
+function sayacGuncelle() { const s = $("#kuyrukSayac"), n = D.kuyruk.filter(i => !i.etiket.includes("hata")).length; s.textContent = n; s.classList.toggle("gizli", !n); }
+async function linkEkle(url) {
+  url = (url || "").trim();
+  const m = url.match(/https?:\/\/\S+/);
+  if (!m) { bildir("Geçerli bir bağlantı yapıştır."); return false; }
+  if (!D.ayar.token) { bildir("Önce Ayarlar'dan anahtarı gir."); sekmeAc("ayar"); return false; }
+  try {
+    await gh(R() + "/issues", { method: "POST", body: JSON.stringify({ title: "Yeni tarif", body: m[0] }) });
+    bildir("Sıraya alındı — 1-2 dakikada deftere düşer.");
+    kuyrukCek(); return true;
+  } catch (e) { bildir("Eklenemedi: " + e.message); return false; }
+}
+async function tekrarDene(no) { await gh(R() + `/issues/${no}/labels/hata`, { method: "DELETE" }).catch(() => {}); kuyrukCek(); bildir("Yeniden sıraya alındı."); }
+async function kuyruktanSil(no) { await gh(R() + `/issues/${no}`, { method: "PATCH", body: JSON.stringify({ state: "closed" }) }).catch(() => {}); kuyrukCek(); }
+
+// ---------- liste ----------
+function tumTarifler() {
+  const eklenen = Object.values(D.k.eklenen || {});
+  return [...D.tarifler, ...eklenen].filter(t => !D.k.silinen[t.id]).sort((a, b) => (b.eklenme || "").localeCompare(a.eklenme || ""));
+}
+function tarifBul(id) { return tumTarifler().find(t => t.id === id) || D.oneriler.map(o => o.tarif && { ...o.tarif, id: o.id }).find(t => t && t.id === id); }
+function aramaUyar(t, q) {
+  if (!q) return true;
+  const hepsi = trKucuk([t.baslik, t.ozet, t.kategori, ...(t.etiketler || []), ...(t.malzemeler || []).map(m => m.ad), t.kaynak && t.kaynak.hesap].join(" "));
+  return trKucuk(q).split(/\s+/).every(k => hepsi.includes(k));
+}
+function sureMetni(t) { const s = t.sure || {}; const top = (s.hazirlik || 0) + (s.pisirme || 0); return top ? top + " dk" : null; }
+
+function defterCiz(ana) {
+  const tum = tumTarifler();
+  const kategoriler = ["Hepsi", "❤️ Favoriler", ...[...new Set(tum.map(t => t.kategori).filter(Boolean))].sort((a, b) => a.localeCompare(b, "tr"))];
+  const cip = $("#cipler"); cip.replaceChildren(...kategoriler.map(k => el("button", { class: "cip" + (k === D.kategori ? " secili" : ""), text: k[0].toLocaleUpperCase("tr") + k.slice(1), onclick: () => { D.kategori = k; ciz(); } })));
+  const liste = tum.filter(t => (D.kategori === "Hepsi" || (D.kategori === "❤️ Favoriler" ? D.k.fav[t.id] : t.kategori === D.kategori)) && aramaUyar(t, D.arama));
+  $("#altbaslik").textContent = tum.length ? `${tum.length} tarif` : "";
+  if (!D.ayar.token && !tum.length) {
+    ana.append(el("div", { class: "bos" }, el("div", { class: "buyuk", text: "Hoş geldin 👋" }), el("p", { text: "Önce Ayarlar'dan bağlantı anahtarını gir; sonra Instagram, TikTok, X ya da Facebook'taki tarif videolarını buraya gönder." }), el("button", { class: "dugme ana", text: "Kuruluma başla", onclick: () => sekmeAc("ayar") })));
+    return;
+  }
+  if (!liste.length) {
+    ana.append(el("div", { class: "bos" }, el("div", { class: "buyuk", text: tum.length ? "Bulunamadı" : "Defter henüz boş" }), el("p", { text: tum.length ? "Başka bir kelime dene." : "Bir tarif videosunda Paylaş → “Tarife Çevir” de, ya da Ekle sekmesine bağlantı yapıştır." })));
+    return;
+  }
+  ana.append(el("div", { class: "izgara" }, liste.map(t => {
+    const r = el("div", { class: "resim" }); arkaplanResim(r, t.kapak);
+    const meta = [sureMetni(t), t.zorluk, PLATFORM[t.kaynak && t.kaynak.platform]].filter(Boolean).join(" · ");
+    return el("button", { class: "kart", onclick: () => detayAc(t.id) }, r,
+      el("div", { class: "govde" }, el("h3", { text: t.baslik || "Adsız tarif" }), el("div", { class: "meta", text: meta }),
+        D.k.yapildi[t.id] ? el("div", { style: "margin-top:5px" }, el("span", { class: "rozet", text: `✓ ${D.k.yapildi[t.id]} kez yaptın` })) : null),
+      D.k.fav[t.id] ? el("span", { class: "fav", text: "❤️" }) : null);
+  })));
+}
+
+// ---------- detay ----------
+const KESIR = { "yarım": .5, "çeyrek": .25, "bir buçuk": 1.5, "buçuk": .5, "½": .5, "¼": .25, "¾": .75 };
+function miktarOlcek(m, k) {
+  if (!m || k === 1) return m;
+  const s = String(m).trim(), sk = trKucuk(s);
+  if (KESIR[sk] != null) return sayiYaz(KESIR[sk] * k);
+  const ar = s.match(/^(\d+(?:[.,]\d+)?)\s*-\s*(\d+(?:[.,]\d+)?)$/);
+  if (ar) return sayiYaz(parseFloat(ar[1].replace(",", ".")) * k) + "-" + sayiYaz(parseFloat(ar[2].replace(",", ".")) * k);
+  const kes = s.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (kes) return sayiYaz(kes[1] / kes[2] * k);
+  const sayi = s.match(/^(\d+(?:[.,]\d+)?)(.*)$/);
+  if (sayi) return sayiYaz(parseFloat(sayi[1].replace(",", ".")) * k) + sayi[2];
+  return s;
+}
+function sayiYaz(x) {
+  const tam = Math.floor(x + 1e-9), kalan = x - tam;
+  const yakin = [[0, ""], [.25, "¼"], [.333, "⅓"], [.5, "½"], [.667, "⅔"], [.75, "¾"], [1, ""]].reduce((a, b) => Math.abs(b[0] - kalan) < Math.abs(a[0] - kalan) ? b : a);
+  const t = yakin[0] === 1 ? tam + 1 : tam;
+  if (Math.abs(yakin[0] - kalan) > .06) return String(Math.round(x * 10) / 10).replace(".", ",");
+  return (t ? t : "") + yakin[1] || "0";
+}
+let acikId = null, olcek = 1, tikMalz = new Set(), tikAdim = new Set();
+function detayAc(id, oneri) {
+  const t = oneri ? oneri.tarif : tarifBul(id); if (!t) return;
+  if (acikId !== id) { olcek = 1; tikMalz = new Set(); tikAdim = new Set(); }
+  acikId = id;
+  const d = $("#detay");
+  const kapak = el("div", { class: "kapak" },
+    el("button", { class: "geri", "aria-label": "Geri", text: "‹", onclick: detayKapat }),
+    oneri ? null : el("button", { class: "sag", "aria-label": "Favori", text: D.k.fav[id] ? "❤️" : "🤍", onclick: () => { D.k.fav[id] ? delete D.k.fav[id] : D.k.fav[id] = true; kullaniciDegisti(); detayAc(id); } }));
+  arkaplanResim(kapak, oneri ? oneri.resim : t.kapak);
+  const s = t.sure || {};
+  const bilgiler = [["Kişi", t.kisi ? Math.round(t.kisi * olcek * 10) / 10 : null], ["Hazırlık", s.hazirlik && s.hazirlik + " dk"], ["Pişirme", s.pisirme && s.pisirme + " dk"], ["Zorluk", t.zorluk], ["Netlik", t.guven]].filter(x => x[1]);
+  const kay = t.kaynak || {};
+  const kayMeta = [kay.hesap, kay.begeni && "♥ " + sayiBicim(kay.begeni), kay.yorum && "💬 " + sayiBicim(kay.yorum), kay.izlenme && "▶ " + sayiBicim(kay.izlenme)].filter(Boolean).join(" · ");
+  // malzemeler gruplu
+  const malzDugum = []; let sonGrup = null;
+  (t.malzemeler || []).forEach((m, i) => {
+    if (m.grup && m.grup !== sonGrup) { malzDugum.push(el("div", { class: "grup", text: m.grup })); sonGrup = m.grup; }
+    const mk = [miktarOlcek(m.miktar, olcek), m.birim].filter(Boolean).join(" ");
+    malzDugum.push(el("button", { class: "malz" + (tikMalz.has(i) ? " tik" : ""), onclick: e => { tikMalz.has(i) ? tikMalz.delete(i) : tikMalz.add(i); e.currentTarget.classList.toggle("tik"); } },
+      el("span", { class: "kutu", text: "✓" }),
+      el("span", { class: "ad" }, mk ? el("span", { class: "mk", text: mk + " " }) : null, m.ad, m.not ? el("span", { class: "not", text: m.not }) : null)));
+  });
+  const adimlar = (t.adimlar || []).map((a, i) => el("button", { class: "adim" + (tikAdim.has(i) ? " tik" : ""), onclick: e => { tikAdim.has(i) ? tikAdim.delete(i) : tikAdim.add(i); e.currentTarget.classList.toggle("tik"); } }, el("span", { class: "no", text: i + 1 }), el("span", { text: typeof a === "string" ? a : a.metin })));
+  const porsiyon = el("div", { class: "porsiyon" },
+    el("button", { "aria-label": "Azalt", text: "−", onclick: () => { olcek = Math.max(.25, olcek - (olcek > 1 ? .5 : .25)); detayAc(id, oneri); } }),
+    el("output", { text: t.kisi ? `${Math.round(t.kisi * olcek * 10) / 10} kişi` : `×${String(olcek).replace(".", ",")}` }),
+    el("button", { "aria-label": "Artır", text: "+", onclick: () => { olcek = Math.min(8, olcek + (olcek >= 1 ? .5 : .25)); detayAc(id, oneri); } }));
+
+  const icerik = el("div", { class: "icerik" },
+    el("h2", { text: t.baslik }), t.ozet ? el("p", { class: "ozet", text: t.ozet }) : null,
+    el("div", { class: "bilgiler" }, bilgiler.map(([a, v]) => el("div", { class: "bilgi" }, a, el("b", { text: v })))),
+    oneri ? oneriKanit(oneri) : null,
+    kay.url ? el("a", { class: "kaynak", href: kay.url, target: "_blank", rel: "noopener noreferrer" }, el("span", { style: "font-size:22px", text: "▶️" }), el("span", { style: "flex:1;min-width:0" }, el("div", { class: "p", text: "Videoyu aç · " + (PLATFORM[kay.platform] || "Kaynak") }), kayMeta ? el("div", { class: "s", text: kayMeta }) : null), el("span", { text: "›" })) : null,
+    el("div", { class: "bolum" }, el("h3", { text: "Malzemeler" }), porsiyon), malzDugum,
+    el("div", { class: "bolum" }, el("h3", { text: "Yapılışı" }), (t.adimlar || []).length ? el("button", { class: "dugme", style: "padding:7px 12px", text: "👩‍🍳 Pişirme modu", onclick: () => pisirmeModu(t) }) : null), adimlar,
+    (t.ipuclari || []).length ? el("div", { class: "kutucuk ipucu" }, el("b", { text: "💡 Püf noktaları" }), el("ul", {}, t.ipuclari.map(x => el("li", { text: x })))) : null,
+    (t.eksik_bilgi || []).length ? el("div", { class: "kutucuk eksik" }, el("b", { text: "⚠️ Videoda net olmayanlar" }), el("ul", {}, t.eksik_bilgi.map(x => el("li", { text: x })))) : null,
+    oneri ? null : el("div", { class: "bolum" }, el("h3", { text: "Notum" })),
+    oneri ? null : el("textarea", { class: "notum", placeholder: "Ör. tuzu azalt, 20 dk yeterli oldu…", oninput: e => { D.k.not[id] = e.target.value; kullaniciDegisti(); } }),
+    el("div", { class: "dugmeler" },
+      oneri
+        ? el("button", { class: "dugme ana", text: D.k.eklenen[oneri.id] ? "✓ Defterde" : "📖 Deftere ekle", disabled: !!D.k.eklenen[oneri.id], onclick: () => oneriEkle(oneri) })
+        : [el("button", { class: "dugme ana", text: "✓ Bunu yaptım" + (D.k.yapildi[id] ? ` (${D.k.yapildi[id]})` : ""), onclick: () => { D.k.yapildi[id] = (D.k.yapildi[id] || 0) + 1; kullaniciDegisti(); bildir("Afiyet olsun! 🍽️"); detayAc(id); } }),
+           navigator.share ? el("button", { class: "dugme", text: "Paylaş", onclick: () => navigator.share({ title: t.baslik, text: tarifMetni(t) }).catch(() => {}) }) : null,
+           el("button", { class: "dugme tehlike", text: "Sil", onclick: () => { if (confirm(`“${t.baslik}” defterden silinsin mi?`)) { D.k.silinen[id] = true; delete D.k.eklenen[id]; kullaniciDegisti(); detayKapat(); ciz(); } } })]));
+  const ta = icerik.querySelector("textarea.notum"); if (ta) ta.value = D.k.not[id] || "";
+  const kaydirma = d.classList.contains("acik") ? d.scrollTop : 0;
+  d.replaceChildren(kapak, icerik);
+  d.classList.add("acik"); d.setAttribute("aria-hidden", "false");
+  d.scrollTop = kaydirma;
+  if (!history.state || history.state.detay !== id) history.pushState({ detay: id }, "");
+}
+function detayKapat() { const d = $("#detay"); if (!d.classList.contains("acik")) return; d.classList.remove("acik"); d.setAttribute("aria-hidden", "true"); acikId = null; if (history.state && history.state.detay) history.back(); }
+addEventListener("popstate", () => { if ($("#pisir").classList.contains("acik")) { pisirKapat(); return; } const d = $("#detay"); if (d.classList.contains("acik")) { d.classList.remove("acik"); acikId = null; } });
+function tarifMetni(t) {
+  return `${t.baslik}\n\nMalzemeler:\n` + (t.malzemeler || []).map(m => "• " + [m.miktar, m.birim, m.ad].filter(Boolean).join(" ") + (m.not ? ` (${m.not})` : "")).join("\n") +
+    "\n\nYapılışı:\n" + (t.adimlar || []).map((a, i) => `${i + 1}. ${typeof a === "string" ? a : a.metin}`).join("\n") + (t.kaynak && t.kaynak.url ? "\n\nKaynak: " + t.kaynak.url : "");
+}
+
+// pişirme modu: büyük yazı, ekran kararmaz
+let kilit = null;
+function pisirmeModu(t) {
+  const p = $("#pisir"); let i = 0; const adim = t.adimlar.map(a => typeof a === "string" ? a : a.metin);
+  const ciz2 = () => p.replaceChildren(
+    el("div", { style: "display:flex;justify-content:space-between;align-items:center" }, el("span", { class: "sayi", text: `Adım ${i + 1} / ${adim.length}` }), el("button", { class: "dugme", text: "Kapat", onclick: () => history.back() })),
+    el("div", { class: "metin", text: adim[i] }),
+    el("div", { class: "alt" }, el("button", { class: "dugme", text: "‹ Önceki", disabled: i === 0, onclick: () => { i--; ciz2(); } }), el("button", { class: "dugme ana", text: i === adim.length - 1 ? "Bitti 🎉" : "Sonraki ›", onclick: () => { if (i === adim.length - 1) history.back(); else { i++; ciz2(); } } })));
+  ciz2(); p.classList.add("acik"); history.pushState({ pisir: 1 }, "");
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").then(k => kilit = k).catch(() => {});
+}
+function pisirKapat() { $("#pisir").classList.remove("acik"); if (kilit) { kilit.release().catch(() => {}); kilit = null; } }
+
+// ---------- keşfet (Faz 2) ----------
+function oneriKanit(o) {
+  const k = o.kanit || {};
+  const parca = [k.puan && `★ ${String(k.puan).replace(".", ",")}${k.puan_olcek ? "/" + k.puan_olcek : ""}`, k.oy && `${sayiBicim(k.oy)} oy`, k.yorum && `${sayiBicim(k.yorum)} yorum`, k.begeni && `♥ ${sayiBicim(k.begeni)}`, k.izlenme && `▶ ${sayiBicim(k.izlenme)}`, k.deneyen && `${sayiBicim(k.deneyen)} kişi denedi`].filter(Boolean);
+  return el("div", {},
+    parca.length ? el("div", { class: "kanit" }, parca.map(x => el("span", { text: x }))) : null,
+    o.neden_sevildi ? el("p", { style: "margin:6px 0", text: o.neden_sevildi }) : null,
+    (o.yorumlardan || []).slice(0, 3).map(y => el("div", { class: "alinti", text: y })),
+    (o.kaynaklar || []).length ? el("div", { class: "kucuk" }, "Kaynak: ", ...o.kaynaklar.flatMap((s, j) => [j ? " · " : "", el("a", { href: s.url, target: "_blank", rel: "noopener noreferrer", text: s.ad || "bağlantı" })])) : null);
+}
+function oneriEkle(o) {
+  const t = { ...o.tarif, id: o.id, kapak: o.resim || null, eklenme: new Date().toISOString().slice(0, 19), kaynak: o.tarif.kaynak || { url: (o.kaynaklar || [])[0] && o.kaynaklar[0].url, platform: "web", hesap: (o.kaynaklar || [])[0] && o.kaynaklar[0].ad } };
+  D.k.eklenen[o.id] = t; delete D.k.silinen[o.id]; kullaniciDegisti(); bildir("Deftere eklendi 📖"); detayAc(o.id, o);
+}
+function kesfetCiz(ana) {
+  const o = D.oneriler;
+  $("#altbaslik").textContent = oku("oneriTarih", "") || "";
+  if (!o.length) { ana.append(el("div", { class: "bos" }, el("div", { class: "buyuk", text: "Öneriler hazırlanıyor" }), el("p", { text: "Dizüstü her gün çok sevilen, yapanların beğendiği tarifleri araştırıp buraya koyacak." }))); return; }
+  for (const x of o) {
+    const r = el("div", { class: "resim" }); if (x.resim) arkaplanResim(r, x.resim); else r.style.display = "none";
+    ana.append(el("article", { class: "oneri" }, r, el("div", { class: "govde" },
+      x.etiket ? el("span", { class: "rozet", text: x.etiket }) : null,
+      el("h3", { style: "margin-top:4px", text: x.baslik }), oneriKanit(x),
+      el("div", { class: "dugmeler", style: "margin:10px 0 0" },
+        el("button", { class: "dugme ana", text: "Tarifi gör", onclick: () => detayAc(x.id, x) }),
+        el("button", { class: "dugme", text: D.k.eklenen[x.id] ? "✓ Defterde" : "Deftere ekle", disabled: !!D.k.eklenen[x.id], onclick: () => { oneriEkle(x); detayKapat(); ciz(); } })))));
+  }
+}
+
+// ---------- ekle ----------
+function ekleCiz(ana) {
+  $("#altbaslik").textContent = "Video bağlantısından tarif";
+  const giris = el("input", { type: "url", placeholder: "https://www.instagram.com/reel/…", inputmode: "url" });
+  const btn = el("button", { class: "dugme ana", text: "Ekle", onclick: async () => { btn.disabled = true; if (await linkEkle(giris.value)) giris.value = ""; btn.disabled = false; } });
+  const yapistir = navigator.clipboard && navigator.clipboard.readText ? el("button", { class: "dugme", text: "📋", "aria-label": "Panodan yapıştır", onclick: async () => { try { giris.value = await navigator.clipboard.readText(); } catch { bildir("Panoya erişilemedi; uzun basıp yapıştır."); } } }) : null;
+  ana.append(el("div", { class: "panel" }, el("h3", { text: "Bağlantı yapıştır" }), el("div", { class: "satir" }, giris, yapistir, btn),
+    el("p", { class: "kucuk", style: "margin:8px 0 0", text: "Instagram, TikTok, X, Facebook ve YouTube videoları olur. Dizüstü açıkken 1-2 dakikada hazır olur; kapalıysa açılınca sırayla işler." })));
+  const k = D.kuyruk;
+  ana.append(el("div", { class: "panel" }, el("h3", { text: "Sırada" + (k.length ? ` (${k.length})` : "") }),
+    k.length ? k.map(i => {
+      const durum = i.etiket.includes("hata") ? "hata" : i.etiket.includes("isleniyor") ? "isleniyor" : "bekliyor";
+      return el("div", { class: "kuyruk-oge" },
+        el("span", { class: "durum " + durum }, durum === "isleniyor" ? el("i", { class: "cark" }) : null, { hata: "Olmadı", isleniyor: "Hazırlanıyor", bekliyor: "Bekliyor" }[durum]),
+        el("span", { class: "u", text: (i.url || "").replace(/^https?:\/\/(www\.)?/, "") }),
+        durum === "hata" ? el("button", { class: "dugme", style: "padding:5px 9px", text: "↻", "aria-label": "Tekrar dene", onclick: () => tekrarDene(i.no) }) : null,
+        durum !== "isleniyor" ? el("button", { class: "dugme", style: "padding:5px 9px", text: "✕", "aria-label": "Sıradan çıkar", onclick: () => kuyruktanSil(i.no) }) : null);
+    }) : el("p", { class: "kucuk", style: "margin:0", text: "Sırada bekleyen video yok." })));
+  ana.append(kisayolRehberi());
+}
+function kisayolRehberi() {
+  return el("details", { class: "panel" }, el("summary", { style: "font-family:var(--serif);font-size:19px;font-weight:600;cursor:pointer", text: "📲 Paylaş menüsüne “Tarife Çevir” ekle" }),
+    el("p", { class: "kucuk", text: "Bir kez kurarsın; sonra Instagram/TikTok'ta Paylaş → Tarife Çevir demen yeterli. iPhone'da Kestirmeler uygulamasını aç:" }),
+    el("ol", { class: "rehber" },
+      el("li", {}, "Sağ üstte ", el("b", { text: "+" }), " → adını ", el("b", { text: "Tarife Çevir" }), " yap."),
+      el("li", {}, "Alttaki ", el("b", { text: "ⓘ" }), " → ", el("b", { text: "Paylaşma Sayfasında Göster" }), "'i aç. Girdi türlerinden yalnızca ", el("b", { text: "URL'ler" }), " ve ", el("b", { text: "Metin" }), " kalsın."),
+      el("li", {}, "Eylem ekle: ", el("b", { text: "URL İçeriğini Al" }), ". URL: ", el("code", { text: "https://api.github.com/repos/" + D.ayar.repo + "/issues" })),
+      el("li", {}, "Ayrıntıları aç: Yöntem ", el("b", { text: "POST" }), ". Başlıklar: ", el("code", { text: "Authorization" }), " = ", el("code", { text: "Bearer ANAHTAR" }), " (Ayarlar'daki anahtar) ve ", el("code", { text: "Accept" }), " = ", el("code", { text: "application/vnd.github+json" })),
+      el("li", {}, "İstek gövdesi ", el("b", { text: "JSON" }), ": ", el("code", { text: "title" }), " = ", el("code", { text: "Yeni tarif" }), ", ", el("code", { text: "body" }), " = ", el("b", { text: "Kestirme Girdisi" }), " (değişken olarak seç)."),
+      el("li", {}, "Son eylem: ", el("b", { text: "Bildirim Göster" }), " → ", el("code", { text: "Tarif sıraya alındı 🍳" }))),
+    el("p", { class: "kucuk", text: "Deneme: Instagram'da bir tarif videosunda Paylaş → (aşağı kaydır) Tarife Çevir. Bildirim gelirse tamamdır; birkaç dakika sonra tarif Defterim'de olur." }));
+}
+
+// ---------- ayarlar ----------
+function ayarCiz(ana) {
+  $("#altbaslik").textContent = "";
+  const tok = el("input", { type: "password", placeholder: "github_pat_…", autocomplete: "off" }); tok.value = D.ayar.token;
+  const rep = el("input", { type: "text", autocapitalize: "off" }); rep.value = D.ayar.repo;
+  ana.append(el("div", { class: "panel" }, el("h3", { text: "Bağlantı anahtarı" }),
+    el("p", { class: "kucuk", text: "Tarifler senin özel GitHub deponda durur. Bu telefonun okuyup yazabilmesi için yalnızca o depoya izinli bir anahtar gerekiyor (bir kez girilir, yalnızca bu telefonda saklanır)." }),
+    el("label", { class: "kucuk", text: "Anahtar" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, tok),
+    el("label", { class: "kucuk", text: "Depo" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, rep),
+    el("button", { class: "dugme ana", text: "Kaydet ve bağlan", onclick: async () => {
+      D.ayar = { token: tok.value.trim(), repo: rep.value.trim() }; sakla("ayar", D.ayar);
+      try { await gh(R()); bildir("Bağlandı ✓"); veriCek(); kuyrukCek(); sekmeAc("defter"); } catch (e) { bildir(e.durum === 404 ? "Depo bulunamadı ya da anahtarın o depoya izni yok." : e.durum === 401 ? "Anahtar geçersiz." : "Bağlanamadı: " + e.message); }
+    } })));
+  ana.append(kisayolRehberi());
+  ana.append(el("div", { class: "panel" }, el("h3", { text: "Bu cihaz" }),
+    el("p", { class: "kucuk", text: `${tumTarifler().length} tarif bu telefonda kayıtlı; internet yokken de açılır.` }),
+    el("button", { class: "dugme", text: "Şimdi yenile", onclick: () => { veriCek(); kuyrukCek(); bildir("Yenileniyor…"); } })));
+}
+
+// ---------- gezinme ----------
+function sekmeAc(s) { D.sekme = s; document.querySelectorAll(".alt-cubuk button").forEach(b => b.classList.toggle("secili", b.dataset.sekme === s)); scrollTo(0, 0); ciz(); }
+function ciz() {
+  const ana = $("#ana"); ana.replaceChildren();
+  $("#baslik").textContent = { defter: "Tarif Defteri", kesfet: "Keşfet", ekle: "Tarif ekle", ayar: "Ayarlar" }[D.sekme];
+  $("#defterAraclar").classList.toggle("gizli", D.sekme !== "defter");
+  ({ defter: defterCiz, kesfet: kesfetCiz, ekle: ekleCiz, ayar: ayarCiz })[D.sekme](ana);
+  sayacGuncelle();
+}
+document.querySelectorAll(".alt-cubuk button").forEach(b => b.addEventListener("click", () => sekmeAc(b.dataset.sekme)));
+$("#ara").addEventListener("input", e => { D.arama = e.target.value; ciz(); $("#ara").focus(); });
+
+// ?ekle=<url> ile açılırsa (paylaşım yedeği)
+(function () { const p = new URLSearchParams(location.search); const u = p.get("ekle") || p.get("url") || p.get("text"); if (u) { history.replaceState(null, "", location.pathname); linkEkle(u).then(() => sekmeAc("ekle")); } })();
+
+ciz();
+veriCek(); kuyrukCek();
+setInterval(() => { if (document.visibilityState === "visible") kuyrukCek(); }, 15000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { veriCek(); kuyrukCek(); } });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
