@@ -461,7 +461,7 @@ function oneriEkle(o) {
 function kesfetCiz(ana) {
   const o = D.oneriler;
   $("#altbaslik").textContent = oku("oneriTarih", "") || "";
-  if (!o.length) { ana.append(el("div", { class: "bos" }, el("div", { class: "buyuk", text: "Öneriler hazırlanıyor" }), el("p", { text: "Dizüstü her gün çok sevilen, yapanların beğendiği tarifleri araştırıp buraya koyacak." }))); return; }
+  if (!o.length) { ana.append(el("div", { class: "bos" }, el("div", { class: "buyuk", text: "Öneriler hazırlanıyor" }), el("p", { text: "Dizüstü 3 günde bir çok sevilen, yapanların beğendiği tarifleri araştırıp buraya koyacak." }))); return; }
   for (const x of o) {
     const r = el("div", { class: "resim" }); if (x.resim) arkaplanResim(r, x.resim); else r.style.display = "none";
     ana.append(el("article", { class: "oneri" }, r, el("div", { class: "govde" },
