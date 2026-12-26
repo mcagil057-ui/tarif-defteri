@@ -9,6 +9,8 @@
 <meta name="apple-mobile-web-app-title" content="Tarif Defteri">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'">
 <link rel="manifest" href="manifest.webmanifest">
+<script>/* Kişisel bağlantıyla açıldıysa manifest kalkar: iPhone "Ana Ekrana Ekle" adresi anahtarıyla birlikte kaydeder */
+if (/^#anahtar=/.test(location.hash)) document.querySelector('link[rel=manifest]').remove();</script>
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Tarif Defteri</title>
 <style>
@@ -54,6 +56,7 @@ main{padding:14px 16px;max-width:760px;margin:0 auto}
 .alt-cubuk{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;background:var(--kart);border-top:1px solid var(--cizgi);padding-bottom:env(safe-area-inset-bottom)}
 .alt-cubuk button{flex:1;padding:9px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--soluk)}
 .alt-cubuk button span{font-size:21px;line-height:1.1}
+.alt-cubuk button[hidden]{display:none}
 .alt-cubuk button.secili{color:var(--domates)}
 .alt-cubuk .sayac{position:absolute;margin-left:22px;margin-top:-2px;background:var(--domates);color:#fff;font-size:10px;border-radius:999px;padding:0 5px;line-height:16px}
 /* detay */
@@ -210,6 +213,17 @@ async function gh(yol, secenek = {}) {
   return r.status === 204 ? null : r.json();
 }
 const R = () => "/repos/" + D.ayar.repo;
+// Defter (depo) değişince eskisinin tarifleri, notları ve bekleyen yazması yenisine karışmasın
+const ANA_DEPO = "mcagil057-ui/tarif-defteri-veri";
+async function defterSifirla() {
+  clearTimeout(yazZaman);
+  for (const a of ["tarifler", "oneriler", "kullanici", "kSha", "kBekleyen", "oneriTarih"]) localStorage.removeItem("td_" + a);
+  D.tarifler = []; D.oneriler = []; D.kuyruk = []; D.kSha = null;
+  D.k = { fav: {}, not: {}, yapildi: {}, silinen: {}, eklenen: {}, ad: {} };
+  try { await caches.delete("td-resim"); } catch {}
+}
+// Bağlantı kodu: "anahtar" (asıl defter) ya da "anahtar@sahip/depo"
+const baglantiKodu = () => D.ayar.token + (D.ayar.repo === ANA_DEPO ? "" : "@" + D.ayar.repo);
 const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s)));
 
 async function veriCek() {
@@ -529,18 +543,21 @@ function ayarCiz(ana) {
   $("#altbaslik").textContent = "";
   const tok = el("input", { type: "password", placeholder: "github_pat_…", autocomplete: "off" }); tok.value = D.ayar.token;
   const rep = el("input", { type: "text", autocapitalize: "off" }); rep.value = D.ayar.repo;
-  if (D.yeniAnahtar) ana.append(el("div", { class: "panel", style: "border-color:var(--zeytin)" }, el("h3", { text: "✓ Anahtar alındı" }),
-    el("p", { class: "kucuk", text: "Şimdi: 1) Aşağıdaki Kopyala'ya bas. 2) Safari'de Paylaş → Ana Ekrana Ekle. 3) Ana ekrandaki Tarif Defteri'ni aç → Ayarlar → Yapıştır → Kaydet. (Ana ekran uygulaması Safari'den ayrı hafıza kullandığı için bir kez yapıştırmak gerekiyor.) Aynı anahtarı Kısayol'da da kullanacaksın." }),
-    el("button", { class: "dugme ana", text: "📋 Anahtarı kopyala", onclick: () => navigator.clipboard.writeText(D.ayar.token).then(() => bildir("Kopyalandı"), () => bildir("Kopyalanamadı")) })));
+  if (D.yeniAnahtar) ana.append(el("div", { class: "panel", style: "border-color:var(--zeytin)" }, el("h3", { text: "✓ Defterin bağlandı" }),
+    el("p", { class: "kucuk", text: "Şimdi Safari'de Paylaş → Ana Ekrana Ekle de. Ana ekrandaki Tarif Defteri kendiliğinden bağlı açılır. Bağlı açılmazsa: aşağıdaki düğmeyle anahtarı kopyala, ana ekrandaki uygulamada Ayarlar → Yapıştır → Kaydet ve bağlan." }),
+    el("button", { class: "dugme ana", text: "📋 Anahtarı kopyala", onclick: () => navigator.clipboard.writeText(baglantiKodu()).then(() => bildir("Kopyalandı"), () => bildir("Kopyalanamadı")) })));
   ana.append(el("div", { class: "panel" }, el("h3", { text: "Bağlantı anahtarı" }),
     el("p", { class: "kucuk", text: "Tarifler senin özel GitHub deponda durur. Bu telefonun okuyup yazabilmesi için yalnızca o depoya izinli bir anahtar gerekiyor (bir kez girilir, yalnızca bu telefonda saklanır)." }),
     el("label", { class: "kucuk", text: "Anahtar" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, tok,
       navigator.clipboard && navigator.clipboard.readText ? el("button", { class: "dugme", text: "Yapıştır", onclick: async () => { try { tok.value = (await navigator.clipboard.readText()).trim(); } catch { bildir("Kutuya uzun basıp yapıştır."); } } }) : null,
-      D.ayar.token ? el("button", { class: "dugme", text: "Kopyala", onclick: () => navigator.clipboard.writeText(D.ayar.token).then(() => bildir("Kopyalandı — Kısayol'a yapıştırabilirsin"), () => {}) }) : null),
+      D.ayar.token ? el("button", { class: "dugme", text: "Kopyala", onclick: () => navigator.clipboard.writeText(baglantiKodu()).then(() => bildir("Kopyalandı — Kısayol'a yapıştırabilirsin"), () => {}) }) : null),
     el("label", { class: "kucuk", text: "Depo" }), el("div", { class: "satir", style: "margin:4px 0 10px" }, rep),
     el("button", { class: "dugme ana", text: "Kaydet ve bağlan", onclick: async () => {
-      D.ayar = { token: tok.value.trim(), repo: rep.value.trim() }; sakla("ayar", D.ayar);
-      try { await gh(R()); bildir("Bağlandı ✓"); veriCek(); kuyrukCek(); sekmeAc("defter"); } catch (e) { bildir(e.durum === 404 ? "Depo bulunamadı ya da anahtarın o depoya izni yok." : e.durum === 401 ? "Anahtar geçersiz." : "Bağlanamadı: " + e.message); }
+      const eski = D.ayar, [t, d] = tok.value.trim().split("@");
+      D.ayar = { token: t, repo: (d || rep.value).trim() };
+      const degisti = D.ayar.repo !== eski.repo;
+      if (!degisti) sakla("ayar", D.ayar);
+      try { await gh(R()); if (degisti) { await defterSifirla(); sakla("ayar", D.ayar); location.reload(); return; } bildir("Bağlandı ✓"); veriCek(); kuyrukCek(); sekmeAc("defter"); } catch (e) { if (degisti) D.ayar = eski; bildir(e.durum === 404 ? "Depo bulunamadı ya da anahtarın o depoya izni yok." : e.durum === 401 ? "Anahtar geçersiz." : "Bağlanamadı: " + e.message); }
     } })));
   ana.append(kisayolRehberi());
   ana.append(el("div", { class: "panel" }, el("h3", { text: "Bu cihaz" }),
@@ -553,6 +570,7 @@ function sekmeAc(s) { D.sekme = s; document.querySelectorAll(".alt-cubuk button"
 function ciz() {
   const ana = $("#ana"); ana.replaceChildren();
   $("#baslik").textContent = { defter: "Tarif Defteri", kesfet: "Keşfet", ekle: "Tarif ekle", ayar: "Ayarlar" }[D.sekme];
+  document.querySelector('[data-sekme="kesfet"]').hidden = D.ayar.repo !== ANA_DEPO; // ek defterlerde keşif yok
   $("#defterAraclar").classList.toggle("gizli", D.sekme !== "defter");
   ({ defter: defterCiz, kesfet: kesfetCiz, ekle: ekleCiz, ayar: ayarCiz })[D.sekme](ana);
   sayacGuncelle();
@@ -562,10 +580,18 @@ $("#ara").addEventListener("input", e => { D.arama = e.target.value; ciz(); $("#
 
 // #anahtar=<token> ile açılırsa (QR ile kurulum; # sonrası sunucuya gitmez)
 (function () {
-  const m = location.hash.match(/^#anahtar=([A-Za-z0-9_]+)$/);
+  const m = location.hash.match(/^#anahtar=([A-Za-z0-9_]+)(?:@([\w.-]+\/[\w.-]+))?$/);
   if (!m) return;
-  history.replaceState(null, "", location.pathname + location.search);
-  D.ayar.token = m[1]; sakla("ayar", D.ayar); D.yeniAnahtar = true; D.sekme = "ayar";
+  const anaEkran = navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+  if (anaEkran) { // simge her açılışta aynı bağlantıyla gelir: yalnız ilkinde uygula
+    history.replaceState(null, "", location.pathname + location.search);
+    if (oku("baglanti", "") === m[0] && D.ayar.token) return;
+  }
+  sakla("baglanti", m[0]);
+  const depo = m[2] || ANA_DEPO;
+  if (depo !== D.ayar.repo) defterSifirla();
+  D.ayar = { token: m[1], repo: depo }; sakla("ayar", D.ayar); if (anaEkran) return;
+  D.yeniAnahtar = true; D.sekme = "ayar";
   document.querySelectorAll(".alt-cubuk button").forEach(b => b.classList.toggle("secili", b.dataset.sekme === "ayar"));
   gh(R()).then(() => bildir("Bağlandı ✓"), e => bildir(e.durum === 401 ? "Anahtar geçersiz." : "Bağlanamadı: " + e.message));
 })();
